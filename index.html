@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VG ADMIN — Liquid Glass Blood Command Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #070305;
+      --blood: #ff1744;
+      --blood-dark: #8e001f;
+      --blood-glow: rgba(255, 23, 68, 0.45);
+      --glass-bg: rgba(20, 8, 12, 0.62);
+      --glass-border: rgba(255, 23, 68, 0.28);
+      --glass-highlight: rgba(255, 255, 255, 0.08);
+      --text-main: #fff5f7;
+      --text-muted: #b89aa1;
+      --ok: #00e676;
+      --warn: #ffb300;
+      --cyan: #00e5ff;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      color: var(--text-main);
+      background:
+        radial-gradient(circle at 12% 15%, rgba(255, 23, 68, 0.22), transparent 38%),
+        radial-gradient(circle at 88% 82%, rgba(142, 0, 31, 0.34), transparent 42%),
+        radial-gradient(circle at 50% 50%, rgba(255, 0, 60, 0.07), transparent 60%),
+        linear-gradient(145deg, #050203 0%, #100408 55%, #060204 100%);
+      overflow-x: hidden;
+    }
+
+    /* Animated liquid orbs */
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      filter: blur(75px);
+      z-index: 0;
+      pointer-events: none;
+      animation: floatOrb 12s ease-in-out infinite alternate;
+    }
+    .orb-1 {
+      width: 340px; height: 340px;
+      background: rgba(255, 23, 68, 0.22);
+      top: -80px; left: -60px;
+    }
+    .orb-2 {
+      width: 300px; height: 300px;
+      background: rgba(180, 0, 45, 0.26);
+      bottom: -70px; right: -50px;
+      animation-delay: -5s;
+    }
+    @keyframes floatOrb {
+      from { transform: translate(0, 0) scale(1); }
+      to { transform: translate(28px, 32px) scale(1.12); }
+    }
+
+    .glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--glass-border);
+      box-shadow:
+        0 14px 40px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 var(--glass-highlight),
+        0 0 24px rgba(255, 23, 68, 0.08);
+    }
+
+    /* Login Overlay */
+    #loginScreen {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background:
+        radial-gradient(circle at center, rgba(255, 23, 68, 0.16), rgba(5, 2, 3, 0.96) 65%);
+      backdrop-filter: blur(18px);
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 420px;
+      border-radius: 26px;
+      padding: 34px 28px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .login-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(125deg, rgba(255, 23, 68, 0.16), transparent 40%, rgba(255, 255, 255, 0.04));
+      pointer-events: none;
+    }
+
+    .vg-logo-badge {
+      width: 68px;
+      height: 68px;
+      border-radius: 20px;
+      margin: 0 auto 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 800;
+      font-size: 26px;
+      letter-spacing: 1px;
+      color: #fff;
+      background: linear-gradient(135deg, #ff1744, #6e0019);
+      border: 1px solid rgba(255, 130, 150, 0.55);
+      box-shadow: 0 0 28px var(--blood-glow), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+    }
+
+    .brand-title {
+      font-family: 'Orbitron', sans-serif;
+      text-align: center;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 2.5px;
+      background: linear-gradient(90deg, #ffffff, #ff6b81, #ff1744);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 6px;
+    }
+
+    .brand-sub {
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+    }
+
+    .input-group {
+      margin-bottom: 16px;
+    }
+
+    .input-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: #ffd0d8;
+      margin-bottom: 7px;
+      letter-spacing: 0.4px;
+    }
+
+    .glass-input, .glass-textarea, .glass-select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 23, 68, 0.3);
+      background: rgba(10, 4, 7, 0.72);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+      transition: 0.22s ease;
+    }
+
+    .glass-input:focus, .glass-textarea:focus, .glass-select:focus {
+      border-color: var(--blood);
+      box-shadow: 0 0 0 3px rgba(255, 23, 68, 0.2);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px 18px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 130, 150, 0.4);
+      background: linear-gradient(135deg, #ff1744 0%, #b00020 100%);
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(255, 23, 68, 0.38);
+      transition: transform 0.16s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 10px 30px rgba(255, 23, 68, 0.6);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .login-error {
+      color: #ff6b81;
+      font-size: 12px;
+      text-align: center;
+      margin-top: 12px;
+      min-height: 18px;
+    }
+
+    /* Main App */
+    #appShell {
+      position: relative;
+      z-index: 1;
+      display: none;
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 18px 16px 48px;
+    }
+
+    .topbar {
+      border-radius: 22px;
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .vg-logo-sm {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 800;
+      font-size: 18px;
+      color: #fff;
+      background: linear-gradient(135deg, #ff1744, #6e0019);
+      box-shadow: 0 0 18px var(--blood-glow);
+      border: 1px solid rgba(255, 130, 150, 0.5);
+    }
+
+    .topbar h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 19px;
+      letter-spacing: 2px;
+      line-height: 1.1;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: rgba(0, 230, 118, 0.1);
+      border: 1px solid rgba(0, 230, 118, 0.35);
+      color: var(--ok);
+    }
+
+    .dot-pulse {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 10px currentColor;
+      animation: pulse 1.6s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.8); }
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-ghost {
+      padding: 9px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 23, 68, 0.35);
+      background: rgba(255, 23, 68, 0.08);
+      color: var(--text-main);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .btn-ghost:hover {
+      background: rgba(255, 23, 68, 0.22);
+      border-color: var(--blood);
+    }
+
+    /* Stats row */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .stat-card {
+      border-radius: 18px;
+      padding: 16px 18px;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .stat-value {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 22px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    /* Layout Grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 330px 1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 960px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      border-radius: 22px;
+      padding: 18px;
+    }
+
+    .panel-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 14px;
+      letter-spacing: 1.2px;
+      color: #ffd0d8;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .device-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 580px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .device-item {
+      border-radius: 16px;
+      padding: 13px;
+      background: rgba(12, 5, 8, 0.72);
+      border: 1px solid rgba(255, 23, 68, 0.2);
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .device-item:hover {
+      border-color: rgba(255, 23, 68, 0.6);
+      transform: translateY(-1px);
+    }
+
+    .device-item.active {
+      background: rgba(255, 23, 68, 0.14);
+      border-color: var(--blood);
+      box-shadow: 0 0 18px rgba(255, 23, 68, 0.26);
+    }
+
+    .device-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .device-name {
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .badge-online {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      color: var(--ok);
+      background: rgba(0, 230, 118, 0.14);
+      border: 1px solid rgba(0, 230, 118, 0.35);
+    }
+
+    .badge-offline {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      color: #ff6b81;
+      background: rgba(255, 23, 68, 0.15);
+      border: 1px solid rgba(255, 23, 68, 0.35);
+    }
+
+    .device-meta {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    /* Controls */
+    .selected-banner {
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      background: linear-gradient(120deg, rgba(255, 23, 68, 0.16), rgba(15, 6, 9, 0.8));
+      border: 1px solid rgba(255, 23, 68, 0.35);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .section-block {
+      margin-bottom: 18px;
+    }
+
+    .section-label {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: #ff8fa3;
+      margin-bottom: 10px;
+    }
+
+    .action-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+      gap: 10px;
+    }
+
+    .cmd-btn {
+      padding: 12px 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 23, 68, 0.28);
+      background: rgba(16, 7, 10, 0.78);
+      color: var(--text-main);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.18s ease;
+      text-align: left;
+    }
+
+    .cmd-btn:hover {
+      border-color: var(--blood);
+      background: rgba(255, 23, 68, 0.18);
+      box-shadow: 0 0 18px rgba(255, 23, 68, 0.28);
+      transform: translateY(-1px);
+    }
+
+    .cmd-btn.danger {
+      border-color: rgba(255, 23, 68, 0.65);
+      background: rgba(180, 0, 35, 0.25);
+    }
+
+    .cmd-btn.safe {
+      border-color: rgba(0, 230, 118, 0.35);
+      background: rgba(0, 230, 118, 0.08);
+    }
+
+    .cmd-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      background: rgba(255, 23, 68, 0.16);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .inline-form {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    @media (max-width: 600px) {
+      .inline-form {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .log-box {
+      max-height: 180px;
+      overflow-y: auto;
+      background: rgba(8, 3, 5, 0.8);
+      border: 1px solid rgba(255, 23, 68, 0.22);
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .log-entry {
+      padding: 5px 0;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.07);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 1000;
+      padding: 12px 18px;
+      border-radius: 14px;
+      background: rgba(20, 8, 12, 0.94);
+      border: 1px solid var(--blood);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 30px rgba(255, 23, 68, 0.35);
+      transform: translateY(80px);
+      opacity: 0;
+      transition: 0.26s ease;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+
+  <!-- Login Screen -->
+  <div id="loginScreen">
+    <div class="login-card glass">
+      <div class="vg-logo-badge">VG</div>
+      <div class="brand-title">VG ADMIN</div>
+      <div class="brand-sub">Liquid Glass Blood Command Center</div>
+      <form id="loginForm" autocomplete="off">
+        <div class="input-group">
+          <label for="usernameInput">USERNAME</label>
+          <input id="usernameInput" class="glass-input" type="text" placeholder="Enter Admin Username" required />
+        </div>
+        <div class="input-group">
+          <label for="passwordInput">PASSWORD</label>
+          <input id="passwordInput" class="glass-input" type="password" placeholder="Enter Admin Password" required />
+        </div>
+        <button type="submit" class="btn-primary">UNLOCK CONTROL PANEL</button>
+        <div id="loginError" class="login-error"></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Main Dashboard -->
+  <div id="appShell">
+    <header class="topbar glass">
+      <div class="topbar-left">
+        <div class="vg-logo-sm">VG</div>
+        <div>
+          <h1>VG ADMIN</h1>
+          <div style="font-size:11.5px;color:var(--text-muted);">Realtime Device Management Portal</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <span id="dbStatus" class="status-pill"><span class="dot-pulse"></span> Connecting...</span>
+        <button id="logoutBtn" class="btn-ghost" type="button">Logout</button>
+      </div>
+    </header>
+
+    <section class="stats-grid">
+      <div class="stat-card glass">
+        <div class="stat-label">TOTAL DEVICES</div>
+        <div id="statTotal" class="stat-value">0</div>
+      </div>
+      <div class="stat-card glass">
+        <div class="stat-label">ONLINE NOW</div>
+        <div id="statOnline" class="stat-value" style="color:var(--ok);">0</div>
+      </div>
+      <div class="stat-card glass">
+        <div class="stat-label">OFFLINE</div>
+        <div id="statOffline" class="stat-value" style="color:#ff6b81;">0</div>
+      </div>
+      <div class="stat-card glass">
+        <div class="stat-label">SELECTED BATTERY</div>
+        <div id="statBattery" class="stat-value" style="color:var(--cyan);">--%</div>
+      </div>
+    </section>
+
+    <div class="main-grid">
+      <!-- Left: Device List -->
+      <aside class="panel glass">
+        <div class="panel-title">
+          <span>CONNECTED PHONES</span>
+          <span id="deviceCountTag" style="font-size:11px;color:var(--text-muted);">0</span>
+        </div>
+        <div id="deviceList" class="device-list">
+          <div style="color:var(--text-muted);font-size:13px;text-align:center;padding:24px 0;">
+            Firebase से डिवाइस लोड हो रहे हैं...
+          </div>
+        </div>
+      </aside>
+
+      <!-- Right: Commands -->
+      <main class="panel glass">
+        <div class="selected-banner">
+          <div>
+            <div style="font-size:11px;color:#ff8fa3;font-weight:700;letter-spacing:0.8px;">ACTIVE TARGET DEVICE</div>
+            <div id="selectedDeviceTitle" style="font-size:16px;font-weight:800;margin-top:2px;">कोई डिवाइस सेलेक्ट करें</div>
+            <div id="selectedDeviceDetails" style="font-size:12px;color:var(--text-muted);margin-top:3px;">Model: -- | Network: -- | Location: --</div>
+          </div>
+          <button type="button" class="btn-ghost" onclick="sendCmd('PING_HEARTBEAT', { ts: Date.now() })">Refresh Status</button>
+        </div>
+
+        <!-- Announcement -->
+        <div class="section-block">
+          <div class="section-label">Announcement & Custom Message</div>
+          <div class="inline-form">
+            <input id="announcementInput" class="glass-input" type="text" placeholder="Type announcement message to show on device..." />
+            <button type="button" class="btn-primary" style="width:auto;" onclick="sendAnnouncement()">Send Announcement</button>
+          </div>
+        </div>
+
+        <!-- Wallpaper -->
+        <div class="section-block">
+          <div class="section-label">Wallpaper Control</div>
+          <div class="inline-form">
+            <input id="wallpaperUrlInput" class="glass-input" type="url" placeholder="Paste image URL (https://...) to set wallpaper" />
+            <button type="button" class="btn-primary" style="width:auto;" onclick="sendWallpaper()">Change Wallpaper</button>
+          </div>
+          <div class="action-grid">
+            <button class="cmd-btn" onclick="sendCmd('LOCK_WALLPAPER', { enabled: true })"><span class="cmd-icon">🖼️</span>Lock Wallpaper Change</button>
+            <button class="cmd-btn safe" onclick="sendCmd('LOCK_WALLPAPER', { enabled: false })"><span class="cmd-icon">✅</span>Unlock Wallpaper</button>
+          </div>
+        </div>
+
+        <!-- Screen / Blackout / Protection -->
+        <div class="section-block">
+          <div class="section-label">Blackout & Admin Protection</div>
+          <div class="action-grid">
+            <button class="cmd-btn danger" onclick="sendCmd('BLACKOUT', { enabled: true })"><span class="cmd-icon">⬛</span>Blackout ON</button>
+            <button class="cmd-btn safe" onclick="sendCmd('BLACKOUT', { enabled: false })"><span class="cmd-icon">💡</span>Blackout OFF</button>
+            <button class="cmd-btn" onclick="sendCmd('ANTI_UNINSTALL', { enabled: true })"><span class="cmd-icon">🛡️</span>Prevent Uninstall ON</button>
+            <button class="cmd-btn" onclick="sendCmd('ANTI_CLEAR_DATA', { enabled: true })"><span class="cmd-icon">🚫</span>Block Clear Data/Cache</button>
+            <button class="cmd-btn" onclick="sendCmd('ANTI_FORCE_STOP', { enabled: true })"><span class="cmd-icon">🔒</span>Block Force Stop</button>
+            <button class="cmd-btn" onclick="sendCmd('PROTECT_ADMIN', { enabled: true })"><span class="cmd-icon">👑</span>Protect Device Admin</button>
+            <button class="cmd-btn danger" onclick="sendCmd('REMOVE_ADMIN', { confirm: true })"><span class="cmd-icon">⚠️</span>Remove Device Admin</button>
+          </div>
+        </div>
+
+        <!-- App Management -->
+        <div class="section-block">
+          <div class="section-label">App Control (Disable / Enable / Uninstall)</div>
+          <div class="inline-form">
+            <input id="packageInput" class="glass-input" type="text" placeholder="Package name e.g. com.instagram.android" />
+            <button type="button" class="btn-primary" style="width:auto;" onclick="sendAppCmd('DISABLE_APP')">Disable App</button>
+          </div>
+          <div class="action-grid">
+            <button class="cmd-btn safe" onclick="sendAppCmd('ENABLE_APP')"><span class="cmd-icon">▶️</span>Enable App</button>
+            <button class="cmd-btn danger" onclick="sendAppCmd('UNINSTALL_APP')"><span class="cmd-icon">🗑️</span>Uninstall App</button>
+            <button class="cmd-btn" onclick="sendCmd('BLOCK_INSTALL', { enabled: true })"><span class="cmd-icon">⛔</span>Block New Installs</button>
+            <button class="cmd-btn safe" onclick="sendCmd('BLOCK_INSTALL', { enabled: false })"><span class="cmd-icon">📲</span>Allow Installs</button>
+          </div>
+        </div>
+
+        <!-- Hardware, Network & System -->
+        <div class="section-block">
+          <div class="section-label">Hardware, Network & Developer Controls</div>
+          <div class="action-grid">
+            <button class="cmd-btn" onclick="sendCmd('INTERNET_CONTROL', { enabled: false })"><span class="cmd-icon">📡</span>Disable Internet</button>
+            <button class="cmd-btn safe" onclick="sendCmd('INTERNET_CONTROL', { enabled: true })"><span class="cmd-icon">🌐</span>Enable Internet</button>
+            <button class="cmd-btn" onclick="sendCmd('HOTSPOT_CONTROL', { enabled: false })"><span class="cmd-icon">📶</span>Disable Hotspot</button>
+            <button class="cmd-btn" onclick="sendCmd('LOCATION_CONTROL', { enabled: true })"><span class="cmd-icon">📍</span>Force Location ON</button>
+            <button class="cmd-btn" onclick="sendCmd('QUICK_SETTINGS_LOCK', { enabled: true })"><span class="cmd-icon">🎚️</span>Lock Quick Settings</button>
+            <button class="cmd-btn" onclick="sendCmd('NOTIFICATIONS_BLOCK', { enabled: true })"><span class="cmd-icon">🔕</span>Block Notifications</button>
+            <button class="cmd-btn" onclick="sendCmd('CAMERA_CONTROL', { enabled: false })"><span class="cmd-icon">📷</span>Disable Camera</button>
+            <button class="cmd-btn safe" onclick="sendCmd('CAMERA_CONTROL', { enabled: true })"><span class="cmd-icon">📸</span>Enable Camera</button>
+            <button class="cmd-btn" onclick="sendCmd('FLASH_CONTROL', { enabled: false })"><span class="cmd-icon">🔦</span>Turn Off Flash</button>
+            <button class="cmd-btn" onclick="sendCmd('DEV_OPTIONS', { enabled: false })"><span class="cmd-icon">🛠️</span>Disable Dev Options</button>
+            <button class="cmd-btn safe" onclick="sendCmd('DEV_OPTIONS', { enabled: true })"><span class="cmd-icon">⚙️</span>Enable Dev Options</button>
+            <button class="cmd-btn" onclick="sendCmd('USB_DEBUG_DISABLE', { enabled: true })"><span class="cmd-icon">🔌</span>Disable USB Commands</button>
+            <button class="cmd-btn danger" onclick="confirmReset()"><span class="cmd-icon">💥</span>Factory Reset Device</button>
+          </div>
+        </div>
+
+        <!-- Activity Log -->
+        <div class="section-block" style="margin-bottom:0;">
+          <div class="section-label">Command Activity Log</div>
+          <div id="activityLog" class="log-box">
+            <div class="log-entry">VG Admin initialized and waiting for commands...</div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">Command Sent</div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+    import { getDatabase, ref, onValue, set, push } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
+
+    // Your Firebase Config
+    const firebaseConfig = {
+      apiKey: "AIzaSyDgIURbzwBhhDAGrGMDmshXue9Cr6xH7PU",
+      authDomain: "vg-lock.firebaseapp.com",
+      databaseURL: "https://vg-lock-default-rtdb.firebaseio.com",
+      projectId: "vg-lock",
+      storageBucket: "vg-lock.firebasestorage.app",
+      messagingSenderId: "666354018907",
+      appId: "1:666354018907:web:b16574efa72aa492aced7e",
+      measurementId: "G-6EVHY5NX10"
+    };
+
+    // Admin Login Credentials
+    const ADMIN_USER = "Malik001";
+    const ADMIN_PASS = "Malik999+";
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+
+    let selectedDeviceId = null;
+    let devicesData = {};
+
+    const loginScreen = document.getElementById("loginScreen");
+    const appShell = document.getElementById("appShell");
+    const loginForm = document.getElementById("loginForm");
+    const loginError = document.getElementById("loginError");
+    const logoutBtn = document.getElementById("logoutBtn");
+
+    function showApp() {
+      loginScreen.style.display = "none";
+      appShell.style.display = "block";
+      startFirebaseListener();
+    }
+
+    if (sessionStorage.getItem("vg_admin_auth") === "true") {
+      showApp();
+    }
+
+    loginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const u = document.getElementById("usernameInput").value.trim();
+      const p = document.getElementById("passwordInput").value;
+      if (u === ADMIN_USER && p === ADMIN_PASS) {
+        sessionStorage.setItem("vg_admin_auth", "true");
+        loginError.textContent = "";
+        showApp();
+      } else {
+        loginError.textContent = "गलत यूजरनेम या पासवर्ड! दोबारा प्रयास करें।";
+      }
+    });
+
+    logoutBtn.addEventListener("click", () => {
+      sessionStorage.removeItem("vg_admin_auth");
+      location.reload();
+    });
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    function addLog(msg) {
+      const box = document.getElementById("activityLog");
+      const time = new Date().toLocaleTimeString();
+      const div = document.createElement("div");
+      div.className = "log-entry";
+      div.textContent = `[${time}] ${msg}`;
+      box.prepend(div);
+    }
+
+    function formatTimeAgo(ts) {
+      if (!ts) return "Unknown";
+      const diffSec = Math.floor((Date.now() - Number(ts)) / 1000);
+      if (diffSec < 60) return `${Math.max(0, diffSec)}s ago`;
+      const min = Math.floor(diffSec / 60);
+      if (min < 60) return `${min}m ago`;
+      const hr = Math.floor(min / 60);
+      return `${hr}h ago`;
+    }
+
+    function renderDevices() {
+      const list = document.getElementById("deviceList");
+      const keys = Object.keys(devicesData || {});
+      document.getElementById("deviceCountTag").textContent = `${keys.length} devices`;
+      document.getElementById("statTotal").textContent = keys.length;
+
+      let onlineCount = 0;
+      list.innerHTML = "";
+
+      if (keys.length === 0) {
+        list.innerHTML = `<div style="color:var(--text-muted);font-size:13px;text-align:center;padding:24px 0;">अभी कोई डिवाइस कनेक्ट नहीं मिला।</div>`;
+        document.getElementById("statOnline").textContent = "0";
+        document.getElementById("statOffline").textContent = "0";
+        return;
+      }
+
+      if (!selectedDeviceId || !devicesData[selectedDeviceId]) {
+        selectedDeviceId = keys[0];
+      }
+
+      keys.forEach((id) => {
+        const d = devicesData[id] || {};
+        const hb = d.heartbeat || {};
+        const isOnline = Boolean(hb.online);
+        if (isOnline) onlineCount++;
+
+        const name = d.name || d.model || id.slice(0, 14);
+        const battery = hb.battery ?? "--";
+        const net = hb.networkType || d.wifi || "Unknown";
+        const loc = d.location || "Location pending";
+        const lastSeen = formatTimeAgo(hb.ts);
+
+        const card = document.createElement("div");
+        card.className = "device-item" + (id === selectedDeviceId ? " active" : "");
+        card.onclick = () => {
+          selectedDeviceId = id;
+          renderDevices();
+        };
+
+        card.innerHTML = `
+          <div class="device-head">
+            <span class="device-name">${name}</span>
+            <span class="${isOnline ? "badge-online" : "badge-offline"}">${isOnline ? "ONLINE" : "OFFLINE"}</span>
+          </div>
+          <div class="device-meta">
+            <span>🔋 ${battery}%</span>
+            <span>📶 ${net}</span>
+            <span>📍 ${loc}</span>
+            <span>🕒 ${lastSeen}</span>
+          </div>
+        `;
+        list.appendChild(card);
+      });
+
+      document.getElementById("statOnline").textContent = onlineCount;
+      document.getElementById("statOffline").textContent = keys.length - onlineCount;
+
+      const cur = devicesData[selectedDeviceId] || {};
+      const chb = cur.heartbeat || {};
+      document.getElementById("statBattery").textContent = `${chb.battery ?? "--"}%`;
+      document.getElementById("selectedDeviceTitle").textContent = cur.name || cur.model || selectedDeviceId;
+      document.getElementById("selectedDeviceDetails").textContent =
+        `ID: ${selectedDeviceId} | Model: ${cur.model || "Android"} | Network: ${chb.networkType || "--"} | Location: ${cur.location || "--"} | Last Active: ${formatTimeAgo(chb.ts)}`;
+    }
+
+    function startFirebaseListener() {
+      const statusEl = document.getElementById("dbStatus");
+      const devicesRef = ref(db, "devices");
+      onValue(devicesRef, (snapshot) => {
+        devicesData = snapshot.val() || {};
+        statusEl.innerHTML = `<span class="dot-pulse"></span> Firebase Live`;
+        renderDevices();
+      }, (err) => {
+        statusEl.innerHTML = `Error`;
+        addLog("Firebase error: " + err.message);
+      });
+    }
+
+    // Expose command senders globally
+    window.sendCmd = async (type, payload = {}) => {
+      if (!selectedDeviceId) {
+        showToast("पहले कोई डिवाइस सेलेक्ट करें!");
+        return;
+      }
+      try {
+        const cmdRef = push(ref(db, `devices/${selectedDeviceId}/commands`));
+        await set(cmdRef, {
+          type,
+          payload,
+          ts: Date.now(),
+          status: "pending"
+        });
+        await set(ref(db, `devices/${selectedDeviceId}/lastCommand`), {
+          type,
+          payload,
+          ts: Date.now()
+        });
+        showToast(`Sent: ${type}`);
+        addLog(`Command [${type}] sent to ${selectedDeviceId}`);
+      } catch (e) {
+        showToast("Error sending command");
+        addLog("Failed: " + e.message);
+      }
+    };
+
+    window.sendAnnouncement = () => {
+      const msg = document.getElementById("announcementInput").value.trim();
+      if (!msg) return showToast("मैसेज लिखें पहले");
+      window.sendCmd("ANNOUNCEMENT", { message: msg });
+      document.getElementById("announcementInput").value = "";
+    };
+
+    window.sendWallpaper = () => {
+      const url = document.getElementById("wallpaperUrlInput").value.trim();
+      if (!url) return showToast("इमेज URL पेस्ट करें");
+      window.sendCmd("SET_WALLPAPER", { url });
+    };
+
+    window.sendAppCmd = (type) => {
+      const pkg = document.getElementById("packageInput").value.trim();
+      if (!pkg) return showToast("Package name डालें (e.g. com.app.name)");
+      window.sendCmd(type, { packageName: pkg });
+    };
+
+    window.confirmReset = () => {
+      if (confirm("क्या आप सच में इस डिवाइस पर FACTORY_RESET कमांड भेजना चाहते हैं?")) {
+        window.sendCmd("FACTORY_RESET", { confirm: true });
+      }
+    };
+  </script>
+</body>
+</html>
